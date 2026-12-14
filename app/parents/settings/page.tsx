@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { useToast } from '@/components/ui/Toast'
+import { olvidarComprador } from '@/components/auth/AuthGuard'
 import { SOUNDS } from '@/lib/sounds'
 import type { SoundCategory } from '@/types'
 
@@ -37,19 +38,39 @@ export default function SettingsPage() {
   async function save(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-    await supabase.from('profiles').update({ full_name: fullName, favorite_sound: favoriteSound }).eq('user_id', user.id)
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { router.push('/auth/login'); return }
+      const { error } = await supabase.from('profiles').update({ full_name: fullName, favorite_sound: favoriteSound }).eq('user_id', user.id)
+      if (error) throw error
+      setSaved(true)
+      toast('Cambios guardados ✅', 'success')
+      setTimeout(() => setSaved(false), 2000)
+    } catch {
+      toast('No pudimos guardar los cambios. Probá de nuevo.', 'error')
+    }
     setSaving(false)
-    setSaved(true)
-    toast('Cambios guardados ✅', 'success')
-    setTimeout(() => setSaved(false), 2000)
+  }
+
+  async function borrarCuenta() {
+    if (!window.confirm('¿Seguro que querés borrar tu cuenta y todos tus datos? No se puede deshacer.')) return
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.rpc('borrar_mi_cuenta')
+      if (error) throw error
+      olvidarComprador()
+      await supabase.auth.signOut().catch(() => {})
+      router.push('/')
+    } catch {
+      toast('No pudimos borrar la cuenta. Probá de nuevo o escribinos a soporte@myaestudio.com.', 'error')
+    }
   }
 
   async function logout() {
     const supabase = createClient()
     await supabase.auth.signOut()
+    olvidarComprador()
     router.push('/auth/login')
     router.refresh()
   }
@@ -104,6 +125,14 @@ export default function SettingsPage() {
             <CardTitle className="mb-3 text-red-600">Cerrar sesión</CardTitle>
             <Button variant="danger" size="lg" className="w-full" onClick={logout}>
               Cerrar sesión
+            </Button>
+          </Card>
+
+          <Card>
+            <CardTitle className="mb-3 text-red-600">Borrar mis datos</CardTitle>
+            <p className="text-sm text-calm-500 mb-3">Se borran tu cuenta, tu perfil y todo el historial del chico.</p>
+            <Button variant="danger" size="lg" className="w-full" onClick={borrarCuenta}>
+              Borrar mi cuenta y mis datos
             </Button>
           </Card>
         </div>

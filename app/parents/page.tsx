@@ -77,13 +77,13 @@ export default function ParentsPage() {
 
           {/* Quick links */}
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/parents/history">
+            <Link prefetch={false} href="/parents/history">
               <Card className="flex items-center gap-3 hover:bg-calm-50">
                 <BarChart2 size={20} className="text-calm-400" />
                 <span className="font-bold text-calm-700 text-sm">Historial completo</span>
               </Card>
             </Link>
-            <Link href="/parents/reports">
+            <Link prefetch={false} href="/parents/reports">
               <Card className="flex items-center gap-3 hover:bg-calm-50">
                 <Heart size={20} className="text-coral" />
                 <span className="font-bold text-calm-700 text-sm">Reportes</span>

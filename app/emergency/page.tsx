@@ -65,25 +65,25 @@ export default function EmergencyPage() {
     return () => clearTimeout(t)
   }, [phase])
 
-  async function handleClose() {
+  function handleClose() {
     const elapsed = stop()
+    // se navega primero: sin conexión el cierre no puede quedar esperando a la red
     if (profile && elapsed > 3) {
-      const supabase = createClient()
-      await supabase.from('sound_sessions').insert({
+      createClient().from('sound_sessions').insert({
         child_id: profile.id,
         sound_category: selectedSound as SoundCategory,
         duration_seconds: elapsed,
         triggered_by: 'emergency',
-      })
+      }).then(({ error }) => { if (error) console.warn('No se pudo registrar la sesión de emergencia') }, () => {})
     }
     setPhase('idle')
     router.push('/dashboard')
   }
 
   const BREATHE_LABELS: Record<string, string> = {
-    in: '🫁 Inhala...',
-    hold: '⏸️ Aguanta...',
-    out: '💨 Exhala...',
+    in: '🫁 Inhalá...',
+    hold: '⏸️ Aguantá...',
+    out: '💨 Exhalá...',
   }
 
   if (phase === 'idle') {
@@ -92,7 +92,7 @@ export default function EmergencyPage() {
         <div className="w-full max-w-sm space-y-6 text-center">
           <div className="text-7xl animate-pulse-calm">🌊</div>
           <h1 className="text-3xl font-extrabold text-calm-800">Calmarme Ahora</h1>
-          <p className="text-calm-500 font-semibold">Pulsa el botón y te ayudo a respirar y calmarte</p>
+          <p className="text-calm-500 font-semibold">Tocá el botón y te ayudo a respirar y calmarte</p>
 
           <Button
             variant="emergency"

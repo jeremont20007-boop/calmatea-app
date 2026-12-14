@@ -11,10 +11,10 @@ export default function LandingPage() {
           <span className="text-xl font-extrabold text-calm-800">CalmaTEA</span>
         </div>
         <div className="flex gap-3">
-          <Link href="/auth/login" className="text-calm-600 font-semibold text-sm hover:underline py-2 px-3">
+          <Link prefetch={false} href="/auth/login" className="inline-flex items-center min-h-11 text-calm-600 font-semibold text-sm hover:underline px-3">
             Entrar
           </Link>
-          <Link href="/auth/register" className="bg-calm-400 text-white font-bold text-sm px-4 py-2 rounded-xl hover:bg-calm-500 transition-colors">
+          <Link prefetch={false} href="/auth/register" className="inline-flex items-center min-h-11 bg-calm-400 text-white font-bold text-sm px-4 rounded-xl hover:bg-calm-500 transition-colors">
             Registrarme
           </Link>
         </div>
@@ -33,13 +33,13 @@ export default function LandingPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link
+          <Link prefetch={false}
             href="/auth/register"
             className="bg-calm-400 text-white font-extrabold text-lg px-8 py-4 rounded-2xl hover:bg-calm-500 transition-all shadow-lg hover:shadow-xl"
           >
             Registrarme →
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/auth/login"
             className="bg-white text-calm-700 font-bold text-lg px-8 py-4 rounded-2xl border-2 border-calm-200 hover:border-calm-400 transition-all"
           >
@@ -77,6 +77,10 @@ export default function LandingPage() {
           <p className="text-xs text-calm-300">Registrate con el mismo email con el que compraste.</p>
         </div>
       </main>
+
+      <footer className="text-center pb-8">
+        <Link prefetch={false} href="/privacidad" className="inline-flex items-center min-h-11 text-sm text-calm-500 underline">Política de privacidad</Link>
+      </footer>
     </div>
   )
 }

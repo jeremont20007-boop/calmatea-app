@@ -23,7 +23,7 @@ export function BottomNav() {
           const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
           const isEmergency = href === '/emergency'
           return (
-            <Link
+            <Link prefetch={false}
               key={href}
               href={href}
               className={cn(

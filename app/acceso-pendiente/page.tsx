@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { olvidarComprador } from '@/components/auth/AuthGuard'
 import { Button } from '@/components/ui/Button'
 
 const SOPORTE = 'soporte@myaestudio.com'
@@ -11,6 +12,7 @@ export default function AccesoPendientePage() {
 
   async function salir() {
     await createClient().auth.signOut()
+    olvidarComprador()
     router.replace('/auth/login')
   }
 

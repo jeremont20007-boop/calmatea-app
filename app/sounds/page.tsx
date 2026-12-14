@@ -57,7 +57,7 @@ export default function SoundsPage() {
 
         <div className="p-4 space-y-4">
           <p className="text-calm-500 text-sm font-semibold px-1">
-            Toca un sonido para reproducirlo. Se repite en bucle.
+            Tocá un sonido para reproducirlo. Se repite en bucle.
           </p>
 
           <VolumeSlider volume={volume} onChange={setVolume} />

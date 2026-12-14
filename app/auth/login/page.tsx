@@ -80,7 +80,7 @@ export default function LoginPage() {
 
           <p className="text-center mt-4 text-calm-500 text-sm">
             ¿Todavía no tenés cuenta?{' '}
-            <Link href="/auth/register" className="font-bold text-calm-600 hover:underline">
+            <Link prefetch={false} href="/auth/register" className="font-bold text-calm-600 hover:underline">
               Registrate
             </Link>
           </p>

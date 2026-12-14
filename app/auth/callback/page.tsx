@@ -10,6 +10,10 @@ export default function AuthCallbackPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (window.location.hash.includes('error=') || window.location.search.includes('error=')) {
+      setError('El enlace venció o no es válido. Iniciá sesión o pedí uno nuevo.')
+      return
+    }
     const supabase = createClient()
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) router.replace('/dashboard')

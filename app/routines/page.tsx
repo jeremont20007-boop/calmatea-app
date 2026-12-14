@@ -38,13 +38,17 @@ export default function RoutinesPage() {
   async function finishRoutine() {
     if (!profile || !selected) return
     const supabase = createClient()
-    toast('¡Rutina completada! 🎉', 'success')
-    await supabase.from('routine_progress').insert({
+    const { error } = await supabase.from('routine_progress').insert({
       child_id: profile.id,
       routine_type: selected.type as RoutineType,
       completed_steps: completed,
       completed_at: new Date().toISOString(),
     })
+    if (error) {
+      toast('No pudimos guardar la rutina. Probá de nuevo.', 'error')
+      return
+    }
+    toast('¡Rutina completada! 🎉', 'success')
     setDone(true)
   }
 
@@ -117,7 +121,7 @@ export default function RoutinesPage() {
 
         <div className="p-4 space-y-3">
           <p className="text-calm-500 text-sm font-semibold px-1">
-            Elige una rutina y sigue los pasos con tu peque.
+            Elegí una rutina y seguí los pasos con tu peque.
           </p>
 
           {ROUTINES.map(routine => {

@@ -23,6 +23,7 @@ function LogEmotionContent() {
   const detail = EMOTION_DETAILS[emotion]
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   if (!detail) {
     router.push('/dashboard')
@@ -31,24 +32,30 @@ function LogEmotionContent() {
 
   async function save() {
     setSaving(true)
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { router.push('/auth/login'); return }
+    setError('')
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { router.push('/auth/login'); return }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('user_id', user.id)
-      .single()
+      const { data: profile, error: errPerfil } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single()
+      if (errPerfil || !profile) throw errPerfil || new Error('sin perfil')
 
-    if (profile) {
-      await supabase.from('emotion_logs').insert({
+      const { error: errInsert } = await supabase.from('emotion_logs').insert({
         child_id: profile.id,
         emotion,
         note: note || null,
       })
+      if (errInsert) throw errInsert
+      router.push('/dashboard')
+    } catch {
+      setError('No pudimos guardar la emoción. Revisá tu conexión y probá de nuevo; tu nota sigue acá.')
+      setSaving(false)
     }
-    router.push('/dashboard')
   }
 
   return (
@@ -75,6 +82,7 @@ function LogEmotionContent() {
         </div>
 
         <div className="w-full max-w-sm space-y-3">
+          {error && <p className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm font-semibold">{error}</p>}
           <Button size="xl" onClick={save} disabled={saving} className="w-full">
             {saving ? 'Guardando...' : 'Guardar emoción'}
           </Button>

@@ -14,9 +14,14 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [consiente, setConsiente] = useState(false)
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
+    if (!consiente) {
+      setError('Para registrarte tenés que dar tu consentimiento.')
+      return
+    }
     if (password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres')
       return
@@ -89,6 +94,21 @@ export default function RegisterPage() {
               minLength={8}
             />
 
+            <label className="flex items-start gap-3 text-sm text-calm-600">
+              <input
+                type="checkbox"
+                checked={consiente}
+                onChange={e => setConsiente(e.target.checked)}
+                required
+                className="mt-1 w-5 h-5 shrink-0"
+              />
+              <span>
+                Soy la persona adulta responsable y doy mi consentimiento expreso para el tratamiento de los
+                datos de salud del chico según la{' '}
+                <Link prefetch={false} href="/privacidad" className="font-bold underline">Política de privacidad</Link>.
+              </span>
+            </label>
+
             {error && (
               <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm font-semibold">
                 {error}
@@ -101,13 +121,13 @@ export default function RegisterPage() {
           </form>
 
           <p className="text-center text-xs text-calm-400 mt-4">
-            Al registrarte aceptas nuestros términos de uso y política de privacidad.
+            Leé la <Link prefetch={false} href="/privacidad" className="underline font-bold">Política de privacidad</Link>.
           </p>
 
           <p className="text-center mt-3 text-calm-500 text-sm">
             ¿Ya tenés cuenta?{' '}
-            <Link href="/auth/login" className="font-bold text-calm-600 hover:underline">
-              Inicia sesión
+            <Link prefetch={false} href="/auth/login" className="font-bold text-calm-600 hover:underline">
+              Iniciá sesión
             </Link>
           </p>
         </div>

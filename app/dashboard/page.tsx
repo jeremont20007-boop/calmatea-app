@@ -56,12 +56,12 @@ export default function DashboardPage() {
           <h3 className="text-base font-extrabold text-calm-700 mb-3 px-1">Acceso rápido</h3>
           <div className="grid grid-cols-2 gap-3">
             {QUICK_ACTIONS.map(({ href, label, emoji, bg, color, big }) => (
-              <Link key={href} href={href} className={big ? 'col-span-2' : ''}>
+              <Link prefetch={false} key={href} href={href} className={big ? 'col-span-2' : ''}>
                 <Card className={`${bg} border-0 ${big ? 'py-6' : 'py-5'} hover:scale-[1.02] transition-transform`}>
                   <div className={`flex ${big ? 'items-center gap-4' : 'flex-col items-start gap-2'}`}>
                     <span className={`text-4xl leading-none ${big ? '' : 'mb-1'}`}>{emoji}</span>
                     <p className={`font-extrabold ${color} ${big ? 'text-xl' : 'text-base'}`}>{label}</p>
-                    {big && <p className="text-calm-500 text-sm ml-auto">Toca aquí →</p>}
+                    {big && <p className="text-calm-500 text-sm ml-auto">Tocá acá →</p>}
                   </div>
                 </Card>
               </Link>
@@ -91,7 +91,7 @@ function EmotionQuickLog({ childId }: { childId: string }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {emotions.map(e => (
-        <Link key={e.value} href={`/dashboard/log-emotion?emotion=${e.value}`}>
+        <Link prefetch={false} key={e.value} href={`/dashboard/log-emotion?emotion=${e.value}`}>
           <div className="flex flex-col items-center gap-1 p-3 bg-white rounded-2xl border-2 border-calm-100 hover:border-calm-300 transition-all cursor-pointer active:scale-95">
             <span className="text-3xl">{e.emoji}</span>
             <span className="text-xs font-bold text-calm-600">{e.label}</span>
