@@ -7,7 +7,6 @@ export const SOUNDS: Sound[] = [
     category: 'rain',
     file_url: '/sounds/rain.mp3',
     emoji: '🌧️',
-    is_premium: false,
     color: '#6BA3BE',
   },
   {
@@ -16,7 +15,6 @@ export const SOUNDS: Sound[] = [
     category: 'ocean',
     file_url: '/sounds/ocean.mp3',
     emoji: '🌊',
-    is_premium: false,
     color: '#4A90D9',
   },
   {
@@ -25,7 +23,6 @@ export const SOUNDS: Sound[] = [
     category: 'white_noise',
     file_url: '/sounds/white-noise.mp3',
     emoji: '☁️',
-    is_premium: false,
     color: '#B0C4DE',
   },
   {
@@ -34,7 +31,6 @@ export const SOUNDS: Sound[] = [
     category: 'brown_noise',
     file_url: '/sounds/brown-noise.mp3',
     emoji: '🤎',
-    is_premium: true,
     color: '#8B6F47',
   },
   {
@@ -43,7 +39,6 @@ export const SOUNDS: Sound[] = [
     category: 'forest',
     file_url: '/sounds/forest.mp3',
     emoji: '🌿',
-    is_premium: true,
     color: '#4A7C59',
   },
 ]

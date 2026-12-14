@@ -1,29 +1,45 @@
-import { createClient } from '@/lib/supabase/server'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { formatDuration } from '@/lib/utils'
 import type { EmotionType, SoundCategory } from '@/types'
 
-export default async function ReportsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+export default function ReportsPage() {
+  const [emotions, setEmotions] = useState<any[]>([])
+  const [sessions, setSessions] = useState<any[]>([])
+  const [routines, setRoutines] = useState<any[]>([])
+  const [error, setError] = useState('')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('user_id', user!.id)
-    .single()
+  useEffect(() => {
+    async function load() {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('user_id', user!.id)
+          .single()
 
-  const [emotionsRes, sessionsRes, routinesRes] = await Promise.all([
-    supabase.from('emotion_logs').select('emotion').eq('child_id', profile?.id),
-    supabase.from('sound_sessions').select('sound_category, duration_seconds, triggered_by').eq('child_id', profile?.id),
-    supabase.from('routine_progress').select('routine_type, completed_at').eq('child_id', profile?.id),
-  ])
-
-  const emotions = emotionsRes.data || []
-  const sessions = sessionsRes.data || []
-  const routines = routinesRes.data || []
+        const [emotionsRes, sessionsRes, routinesRes] = await Promise.all([
+          supabase.from('emotion_logs').select('emotion').eq('child_id', profile?.id),
+          supabase.from('sound_sessions').select('sound_category, duration_seconds, triggered_by').eq('child_id', profile?.id),
+          supabase.from('routine_progress').select('routine_type, completed_at').eq('child_id', profile?.id),
+        ])
+        if (emotionsRes.error || sessionsRes.error || routinesRes.error) throw new Error('consulta')
+        setEmotions(emotionsRes.data || [])
+        setSessions(sessionsRes.data || [])
+        setRoutines(routinesRes.data || [])
+      } catch {
+        setError('No pudimos cargar los reportes. Revisá tu conexión e intentá de nuevo.')
+      }
+    }
+    load()
+  }, [])
 
   // Emotion frequency
   const emotionCounts = emotions.reduce<Record<string, number>>((acc, e) => {
@@ -57,6 +73,7 @@ export default async function ReportsPage() {
         <TopBar title="Reportes" showBack backHref="/parents" />
 
         <div className="p-4 space-y-5">
+          {error && <Card><p className="text-red-600 text-sm font-semibold">{error}</p></Card>}
           {/* Summary */}
           <div className="grid grid-cols-2 gap-3">
             {[

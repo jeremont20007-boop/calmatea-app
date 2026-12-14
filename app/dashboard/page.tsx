@@ -1,8 +1,11 @@
-import { createClient } from '@/lib/supabase/server'
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card } from '@/components/ui/Card'
-import { Music, Zap, ListChecks, BarChart2, Crown } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import { Music, Zap, ListChecks, BarChart2 } from 'lucide-react'
 
 const QUICK_ACTIONS = [
   { href: '/sounds', label: 'Sonidos', emoji: '🎵', bg: 'bg-calm-100', color: 'text-calm-600', icon: Music },
@@ -11,18 +14,30 @@ const QUICK_ACTIONS = [
   { href: '/parents', label: 'Panel Padres', emoji: '📊', bg: 'bg-lavender/20', color: 'text-purple-600', icon: BarChart2 },
 ]
 
-export default async function DashboardPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+export default function DashboardPage() {
+  const [firstName, setFirstName] = useState('Bienvenido')
+  const [userId, setUserId] = useState('')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, plan, favorite_sound')
-    .eq('user_id', user!.id)
-    .single()
-
-  const firstName = profile?.full_name?.split(' ')[0] || 'Bienvenido'
-  const isPremium = profile?.plan === 'premium'
+  useEffect(() => {
+    async function load() {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return
+        setUserId(user.id)
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('user_id', user.id)
+          .single()
+        const name = profile?.full_name?.split(' ')[0]
+        if (name) setFirstName(name)
+      } catch {
+        // si falla la carga seguimos con el saludo genérico
+      }
+    }
+    load()
+  }, [])
 
   return (
     <div className="flex flex-col">
@@ -35,21 +50,6 @@ export default async function DashboardPage() {
           <h2 className="text-2xl font-extrabold">{firstName} 👋</h2>
           <p className="text-calm-100 text-sm mt-1">¿Cómo estás hoy?</p>
         </div>
-
-        {/* Premium Banner */}
-        {!isPremium && (
-          <Link href="/subscription">
-            <Card className="bg-gradient-to-r from-sunshine/40 to-coral/20 border-sunshine/50 hover:border-sunshine">
-              <div className="flex items-center gap-3">
-                <Crown size={28} className="text-amber-500 shrink-0" />
-                <div>
-                  <p className="font-extrabold text-calm-800">Desbloquea Premium</p>
-                  <p className="text-sm text-calm-600">Bosque, Ruido Marrón, Rutinas completas y más</p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-        )}
 
         {/* Quick Actions */}
         <div>
@@ -72,7 +72,7 @@ export default async function DashboardPage() {
         {/* Emotion quick log */}
         <div>
           <h3 className="text-base font-extrabold text-calm-700 mb-3 px-1">¿Cómo se siente ahora?</h3>
-          <EmotionQuickLog childId={user!.id} />
+          <EmotionQuickLog childId={userId} />
         </div>
       </div>
     </div>

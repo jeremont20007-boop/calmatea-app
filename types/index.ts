@@ -1,5 +1,4 @@
 export type UserRole = 'child' | 'parent' | 'admin'
-export type PlanType = 'free' | 'premium'
 export type EmotionType = 'calm' | 'happy' | 'anxious' | 'sad' | 'angry' | 'tired'
 export type SoundCategory = 'rain' | 'ocean' | 'white_noise' | 'brown_noise' | 'forest'
 export type RoutineType = 'morning' | 'school' | 'bath' | 'sleep'
@@ -10,10 +9,6 @@ export interface Profile {
   full_name: string
   avatar_url?: string
   role: UserRole
-  plan: PlanType
-  stripe_customer_id?: string
-  stripe_subscription_id?: string
-  subscription_status?: string
   favorite_sound?: SoundCategory
   parent_id?: string
   created_at: string
@@ -26,7 +21,6 @@ export interface Sound {
   category: SoundCategory
   file_url: string
   emoji: string
-  is_premium: boolean
   color: string
 }
 
@@ -53,7 +47,6 @@ export interface Routine {
   type: RoutineType
   name: string
   steps: RoutineStep[]
-  is_premium: boolean
 }
 
 export interface RoutineStep {

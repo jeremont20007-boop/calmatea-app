@@ -4,6 +4,7 @@ import './globals.css'
 import { SplashScreen } from '@/components/ui/SplashScreen'
 import { ServiceWorkerRegister } from '@/components/ui/ServiceWorkerRegister'
 import { ToastProvider } from '@/components/ui/Toast'
+import { AuthGuard } from '@/components/auth/AuthGuard'
 import { InstallPWA } from '@/components/ui/InstallPWA'
 
 const nunito = Nunito({
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <ServiceWorkerRegister />
           <SplashScreen />
-          {children}
+          <AuthGuard>{children}</AuthGuard>
           <InstallPWA />
         </ToastProvider>
       </body>

@@ -5,7 +5,6 @@ export const ROUTINES: Routine[] = [
     id: 'morning',
     type: 'morning',
     name: 'Rutina de Mañana',
-    is_premium: false,
     steps: [
       { id: 'm1', order: 1, title: 'Despertarse', pictogram: '⏰', duration_minutes: 5 },
       { id: 'm2', order: 2, title: 'Ir al baño', pictogram: '🚽', duration_minutes: 5 },
@@ -19,7 +18,6 @@ export const ROUTINES: Routine[] = [
     id: 'school',
     type: 'school',
     name: 'Rutina de Escuela',
-    is_premium: false,
     steps: [
       { id: 's1', order: 1, title: 'Llegar a la escuela', pictogram: '🏫', duration_minutes: 5 },
       { id: 's2', order: 2, title: 'Guardar la mochila', pictogram: '🎒', duration_minutes: 3 },
@@ -33,7 +31,6 @@ export const ROUTINES: Routine[] = [
     id: 'bath',
     type: 'bath',
     name: 'Rutina de Baño',
-    is_premium: true,
     steps: [
       { id: 'b1', order: 1, title: 'Preparar ropa limpia', pictogram: '🧺', duration_minutes: 3 },
       { id: 'b2', order: 2, title: 'Entrar a la ducha', pictogram: '🚿', duration_minutes: 1 },
@@ -48,7 +45,6 @@ export const ROUTINES: Routine[] = [
     id: 'sleep',
     type: 'sleep',
     name: 'Rutina de Dormir',
-    is_premium: true,
     steps: [
       { id: 'sl1', order: 1, title: 'Recoger juguetes', pictogram: '🧸', duration_minutes: 10 },
       { id: 'sl2', order: 2, title: 'Ponerse pijama', pictogram: '😴', duration_minutes: 5 },

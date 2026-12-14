@@ -8,10 +8,6 @@ create table if not exists profiles (
   full_name text not null default '',
   avatar_url text,
   role text not null default 'parent' check (role in ('child', 'parent', 'admin')),
-  plan text not null default 'free' check (plan in ('free', 'premium')),
-  stripe_customer_id text unique,
-  stripe_subscription_id text unique,
-  subscription_status text,
   favorite_sound text check (favorite_sound in ('rain', 'ocean', 'white_noise', 'brown_noise', 'forest')),
   parent_id uuid references profiles(id) on delete set null,
   created_at timestamptz default now(),
@@ -48,6 +44,24 @@ create table if not exists routine_progress (
   created_at timestamptz default now()
 );
 
+-- Compradores: Jere carga acá el email de cada venta (Hotmart, Impultienda, Toolky)
+create table if not exists compradores (
+  email text primary key,
+  plataforma text,
+  alta timestamptz default now()
+);
+alter table compradores enable row level security;
+-- sin políticas: nadie la lee desde el navegador; se carga desde el SQL editor / panel
+
+create or replace function es_comprador()
+returns boolean as $$
+  select exists (
+    select 1 from public.compradores
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$ language sql stable security definer set search_path = public;
+grant execute on function es_comprador() to authenticated;
+
 -- RLS Policies
 alter table profiles enable row level security;
 alter table emotion_logs enable row level security;
@@ -56,26 +70,26 @@ alter table routine_progress enable row level security;
 
 -- Profiles policies
 create policy "Users can view own profile" on profiles
-  for select using (auth.uid() = user_id);
+  for select using (auth.uid() = user_id and es_comprador());
 
 create policy "Users can update own profile" on profiles
-  for update using (auth.uid() = user_id);
+  for update using (auth.uid() = user_id and es_comprador());
 
 create policy "Users can insert own profile" on profiles
-  for insert with check (auth.uid() = user_id);
+  for insert with check (auth.uid() = user_id and es_comprador());
 
 create policy "Parents can view child profiles" on profiles
   for select using (
     exists (
       select 1 from profiles p
       where p.user_id = auth.uid() and p.id = profiles.parent_id
-    )
+    ) and es_comprador()
   );
 
 -- Emotion logs policies
 create policy "View own emotion logs" on emotion_logs
   for select using (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = emotion_logs.child_id and (
         p.user_id = auth.uid() or
@@ -86,7 +100,7 @@ create policy "View own emotion logs" on emotion_logs
 
 create policy "Insert own emotion logs" on emotion_logs
   for insert with check (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = child_id and p.user_id = auth.uid()
     )
@@ -95,7 +109,7 @@ create policy "Insert own emotion logs" on emotion_logs
 -- Sound sessions policies
 create policy "View own sound sessions" on sound_sessions
   for select using (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = sound_sessions.child_id and (
         p.user_id = auth.uid() or
@@ -106,7 +120,7 @@ create policy "View own sound sessions" on sound_sessions
 
 create policy "Insert own sound sessions" on sound_sessions
   for insert with check (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = child_id and p.user_id = auth.uid()
     )
@@ -115,7 +129,7 @@ create policy "Insert own sound sessions" on sound_sessions
 -- Routine progress policies
 create policy "View own routine progress" on routine_progress
   for select using (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = routine_progress.child_id and (
         p.user_id = auth.uid() or
@@ -126,7 +140,7 @@ create policy "View own routine progress" on routine_progress
 
 create policy "Insert own routine progress" on routine_progress
   for insert with check (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = child_id and p.user_id = auth.uid()
     )
@@ -134,7 +148,7 @@ create policy "Insert own routine progress" on routine_progress
 
 create policy "Update own routine progress" on routine_progress
   for update using (
-    exists (
+    es_comprador() and exists (
       select 1 from profiles p
       where p.id = routine_progress.child_id and p.user_id = auth.uid()
     )

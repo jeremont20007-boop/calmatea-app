@@ -1,4 +1,7 @@
-import { createClient } from '@/lib/supabase/server'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Card } from '@/components/ui/Card'
@@ -7,33 +10,37 @@ import { formatDate, formatDuration } from '@/lib/utils'
 import { Clock } from 'lucide-react'
 import type { EmotionType } from '@/types'
 
-export default async function HistoryPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+export default function HistoryPage() {
+  const [emotions, setEmotions] = useState<any[]>([])
+  const [sessions, setSessions] = useState<any[]>([])
+  const [error, setError] = useState('')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('user_id', user!.id)
-    .single()
+  useEffect(() => {
+    async function load() {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('user_id', user!.id)
+          .single()
 
-  const [emotionsRes, sessionsRes] = await Promise.all([
-    supabase
-      .from('emotion_logs')
-      .select('*')
-      .eq('child_id', profile?.id)
-      .order('created_at', { ascending: false })
-      .limit(50),
-    supabase
-      .from('sound_sessions')
-      .select('*')
-      .eq('child_id', profile?.id)
-      .order('created_at', { ascending: false })
-      .limit(50),
-  ])
-
-  const emotions = emotionsRes.data || []
-  const sessions = sessionsRes.data || []
+        const [emotionsRes, sessionsRes] = await Promise.all([
+          supabase.from('emotion_logs').select('*').eq('child_id', profile?.id)
+            .order('created_at', { ascending: false }).limit(50),
+          supabase.from('sound_sessions').select('*').eq('child_id', profile?.id)
+            .order('created_at', { ascending: false }).limit(50),
+        ])
+        if (emotionsRes.error || sessionsRes.error) throw new Error('consulta')
+        setEmotions(emotionsRes.data || [])
+        setSessions(sessionsRes.data || [])
+      } catch {
+        setError('No pudimos cargar el historial. Revisá tu conexión e intentá de nuevo.')
+      }
+    }
+    load()
+  }, [])
 
   return (
     <div className="flex flex-col min-h-screen max-w-lg mx-auto">
@@ -41,6 +48,7 @@ export default async function HistoryPage() {
         <TopBar title="Historial completo" showBack backHref="/parents" />
 
         <div className="p-4 space-y-5">
+          {error && <Card><p className="text-red-600 text-sm font-semibold">{error}</p></Card>}
           {/* Emotions history */}
           <div>
             <h2 className="text-base font-extrabold text-calm-700 mb-3 px-1">😊 Emociones registradas ({emotions.length})</h2>

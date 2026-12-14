@@ -15,7 +15,7 @@ export default function LandingPage() {
             Entrar
           </Link>
           <Link href="/auth/register" className="bg-calm-400 text-white font-bold text-sm px-4 py-2 rounded-xl hover:bg-calm-500 transition-colors">
-            Empezar gratis
+            Registrarme
           </Link>
         </div>
       </header>
@@ -37,7 +37,7 @@ export default function LandingPage() {
             href="/auth/register"
             className="bg-calm-400 text-white font-extrabold text-lg px-8 py-4 rounded-2xl hover:bg-calm-500 transition-all shadow-lg hover:shadow-xl"
           >
-            Empezar gratis →
+            Registrarme →
           </Link>
           <Link
             href="/auth/login"
@@ -63,20 +63,18 @@ export default function LandingPage() {
           ))}
         </div>
 
-        {/* Pricing teaser */}
+        {/* Incluido */}
         <div className="bg-calm-800 text-white rounded-3xl p-6 text-left space-y-3">
-          <p className="font-extrabold text-lg">🌟 Premium por 4,99€/mes</p>
+          <p className="font-extrabold text-lg">🌟 Todo incluido con tu compra</p>
           <ul className="space-y-1.5">
-            {['Sonidos Bosque y Ruido Marrón', 'Rutinas de Baño y Dormir', 'Historial ilimitado', 'Reportes detallados'].map(f => (
+            {['Todos los sonidos', 'Todas las rutinas', 'Historial ilimitado', 'Reportes detallados'].map(f => (
               <li key={f} className="flex items-center gap-2 text-sm text-calm-200">
                 <Check size={14} className="text-sunshine shrink-0" />
                 {f}
               </li>
             ))}
           </ul>
-          <Link href="/auth/register" className="block text-center bg-sunshine text-calm-900 font-extrabold py-3 rounded-xl hover:opacity-90 transition-opacity mt-2">
-            Probar gratis →
-          </Link>
+          <p className="text-xs text-calm-300">Registrate con el mismo email con el que compraste.</p>
         </div>
       </main>
     </div>

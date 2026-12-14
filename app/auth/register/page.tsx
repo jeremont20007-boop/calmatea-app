@@ -30,7 +30,7 @@ export default function RegisterPage() {
       password,
       options: {
         data: { full_name: fullName, role: 'parent' },
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     })
 
@@ -50,7 +50,7 @@ export default function RegisterPage() {
         <div className="text-center mb-8">
           <div className="text-6xl mb-3">🌊</div>
           <h1 className="text-3xl font-extrabold text-calm-800">CalmaTEA</h1>
-          <p className="text-calm-500 mt-1 font-semibold">Empieza gratis hoy</p>
+          <p className="text-calm-500 mt-1 font-semibold">Registrate con el email de tu compra</p>
         </div>
 
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-calm-100">
@@ -96,7 +96,7 @@ export default function RegisterPage() {
             )}
 
             <Button type="submit" size="lg" className="w-full mt-2" disabled={loading}>
-              {loading ? 'Creando cuenta...' : 'Crear cuenta gratis'}
+              {loading ? 'Creando cuenta...' : 'Crear cuenta'}
             </Button>
           </form>
 
@@ -105,7 +105,7 @@ export default function RegisterPage() {
           </p>
 
           <p className="text-center mt-3 text-calm-500 text-sm">
-            ¿Ya tienes cuenta?{' '}
+            ¿Ya tenés cuenta?{' '}
             <Link href="/auth/login" className="font-bold text-calm-600 hover:underline">
               Inicia sesión
             </Link>

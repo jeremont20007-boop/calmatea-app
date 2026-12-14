@@ -79,9 +79,9 @@ export default function LoginPage() {
           </form>
 
           <p className="text-center mt-4 text-calm-500 text-sm">
-            ¿No tienes cuenta?{' '}
+            ¿Todavía no tenés cuenta?{' '}
             <Link href="/auth/register" className="font-bold text-calm-600 hover:underline">
-              Regístrate gratis
+              Registrate
             </Link>
           </p>
         </div>

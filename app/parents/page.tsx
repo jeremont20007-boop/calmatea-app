@@ -1,4 +1,7 @@
-import { createClient } from '@/lib/supabase/server'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Card, CardTitle } from '@/components/ui/Card'
@@ -8,40 +11,41 @@ import { BarChart2, Clock, Music, Heart } from 'lucide-react'
 import Link from 'next/link'
 import type { EmotionType } from '@/types'
 
-export default async function ParentsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+export default function ParentsPage() {
+  const [emotions, setEmotions] = useState<any[]>([])
+  const [sessions, setSessions] = useState<any[]>([])
+  const [routines, setRoutines] = useState<any[]>([])
+  const [error, setError] = useState('')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, full_name, plan')
-    .eq('user_id', user!.id)
-    .single()
+  useEffect(() => {
+    async function load() {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('user_id', user!.id)
+          .single()
 
-  const [emotionsRes, sessionsRes, routinesRes] = await Promise.all([
-    supabase
-      .from('emotion_logs')
-      .select('*')
-      .eq('child_id', profile?.id)
-      .order('created_at', { ascending: false })
-      .limit(5),
-    supabase
-      .from('sound_sessions')
-      .select('*')
-      .eq('child_id', profile?.id)
-      .order('created_at', { ascending: false })
-      .limit(5),
-    supabase
-      .from('routine_progress')
-      .select('*')
-      .eq('child_id', profile?.id)
-      .order('created_at', { ascending: false })
-      .limit(3),
-  ])
-
-  const emotions = emotionsRes.data || []
-  const sessions = sessionsRes.data || []
-  const routines = routinesRes.data || []
+        const [emotionsRes, sessionsRes, routinesRes] = await Promise.all([
+          supabase.from('emotion_logs').select('*').eq('child_id', profile?.id)
+            .order('created_at', { ascending: false }).limit(5),
+          supabase.from('sound_sessions').select('*').eq('child_id', profile?.id)
+            .order('created_at', { ascending: false }).limit(5),
+          supabase.from('routine_progress').select('*').eq('child_id', profile?.id)
+            .order('created_at', { ascending: false }).limit(3),
+        ])
+        if (emotionsRes.error || sessionsRes.error || routinesRes.error) throw new Error('consulta')
+        setEmotions(emotionsRes.data || [])
+        setSessions(sessionsRes.data || [])
+        setRoutines(routinesRes.data || [])
+      } catch {
+        setError('No pudimos cargar los datos. Revisá tu conexión e intentá de nuevo.')
+      }
+    }
+    load()
+  }, [])
 
   const totalTime = sessions.reduce((acc, s) => acc + s.duration_seconds, 0)
 
@@ -51,6 +55,7 @@ export default async function ParentsPage() {
         <TopBar title="Panel de Padres 📊" />
 
         <div className="p-4 space-y-5">
+          {error && <Card><p className="text-red-600 text-sm font-semibold">{error}</p></Card>}
           {/* Stats row */}
           <div className="grid grid-cols-3 gap-3">
             <Card className="text-center p-3">
@@ -149,22 +154,6 @@ export default async function ParentsPage() {
               </div>
             </Card>
           )}
-
-          <Link href="/subscription">
-            <Card className={`${profile?.plan === 'premium' ? 'bg-forest/10 border-forest/30' : 'bg-sunshine/20 border-sunshine/50'}`}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-extrabold text-calm-800">
-                    {profile?.plan === 'premium' ? '⭐ Plan Premium activo' : '✨ Plan Gratuito'}
-                  </p>
-                  <p className="text-sm text-calm-500 mt-0.5">
-                    {profile?.plan === 'premium' ? 'Acceso completo' : 'Mejora para más funciones'}
-                  </p>
-                </div>
-                <span className="text-calm-300 text-xl">→</span>
-              </div>
-            </Card>
-          </Link>
         </div>
       </main>
       <BottomNav />

@@ -35,16 +35,10 @@ export default function EmergencyPage() {
     toast('Modo calma activado 🌊', 'success')
     const sound = getSoundById(selectedSound)
     if (sound) {
-      const isPremium = profile?.plan === 'premium'
-      const canPlay = !sound.is_premium || isPremium
-      if (canPlay) {
-        await play(sound.file_url, sound.id)
-      } else {
-        await play(SOUNDS[0].file_url, SOUNDS[0].id)
-      }
+      await play(sound.file_url, sound.id)
     }
     startBreathing()
-  }, [selectedSound, profile, play])
+  }, [selectedSound, play])
 
   function startBreathing() {
     setPhase('breathe')
@@ -130,7 +124,6 @@ export default function EmergencyPage() {
                 >
                   <span className="text-2xl">{s.emoji}</span>
                   <span className="text-calm-800 font-semibold">{s.name}</span>
-                  {s.is_premium && <span className="ml-auto text-xs bg-sunshine/40 text-amber-700 font-bold px-2 py-0.5 rounded-full">Premium</span>}
                 </button>
               ))}
             </div>

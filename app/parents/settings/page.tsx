@@ -101,15 +101,6 @@ export default function SettingsPage() {
           </Card>
 
           <Card>
-            <CardTitle className="mb-3">Suscripción</CardTitle>
-            <a href="/subscription" className="block">
-              <Button variant="secondary" size="lg" className="w-full">
-                Ver planes y suscripción
-              </Button>
-            </a>
-          </Card>
-
-          <Card>
             <CardTitle className="mb-3 text-red-600">Cerrar sesión</CardTitle>
             <Button variant="danger" size="lg" className="w-full" onClick={logout}>
               Cerrar sesión

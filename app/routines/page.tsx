@@ -10,14 +10,13 @@ import { useProfile } from '@/lib/hooks/useProfile'
 import { useToast } from '@/components/ui/Toast'
 import { ROUTINES } from '@/lib/routines'
 import { createClient } from '@/lib/supabase/client'
-import { Lock, RotateCcw, CheckCircle2 } from 'lucide-react'
+import { RotateCcw, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Routine, RoutineType } from '@/types'
 
 export default function RoutinesPage() {
   const { profile } = useProfile()
   const { toast } = useToast()
-  const isPremium = profile?.plan === 'premium'
   const [selected, setSelected] = useState<Routine | null>(null)
   const [completed, setCompleted] = useState<number[]>([])
   const [done, setDone] = useState(false)
@@ -122,7 +121,6 @@ export default function RoutinesPage() {
           </p>
 
           {ROUTINES.map(routine => {
-            const locked = routine.is_premium && !isPremium
             const emoji = {
               morning: '🌅',
               school: '🏫',
@@ -133,34 +131,18 @@ export default function RoutinesPage() {
             return (
               <Card
                 key={routine.id}
-                onClick={locked ? undefined : () => openRoutine(routine)}
-                className={cn('flex items-center gap-4', locked && 'opacity-60')}
+                onClick={() => openRoutine(routine)}
+                className="flex items-center gap-4"
               >
                 <span className="text-4xl">{emoji}</span>
                 <div className="flex-1">
                   <p className="font-extrabold text-calm-800">{routine.name}</p>
                   <p className="text-sm text-calm-400">{routine.steps.length} pasos</p>
                 </div>
-                {locked ? (
-                  <div className="flex items-center gap-1 text-amber-600 bg-sunshine/30 px-3 py-1 rounded-full">
-                    <Lock size={14} />
-                    <span className="text-xs font-bold">Premium</span>
-                  </div>
-                ) : (
-                  <span className="text-calm-300 text-xl">→</span>
-                )}
+                <span className="text-calm-300 text-xl">→</span>
               </Card>
             )
           })}
-
-          {!isPremium && (
-            <div className="bg-sunshine/20 rounded-2xl p-4 text-center border border-sunshine/40 mt-4">
-              <p className="font-bold text-calm-700">🔒 Baño y Dormir son Premium</p>
-              <a href="/subscription" className="text-sm text-calm-500 underline mt-1 block">
-                Ver planes →
-              </a>
-            </div>
-          )}
         </div>
       </main>
       <BottomNav />

@@ -1,21 +1,9 @@
 import type { NextConfig } from 'next'
 
+// Sitio estático para Cloudflare Pages (los headers de seguridad van en public/_headers).
 const nextConfig: NextConfig = {
-  experimental: {
-    serverActions: {
-      allowedOrigins: ['localhost:3000'],
-    },
-  },
-  headers: async () => [
-    {
-      source: '/(.*)',
-      headers: [
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'X-Frame-Options', value: 'DENY' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-      ],
-    },
-  ],
+  output: 'export',
+  images: { unoptimized: true },
 }
 
 export default nextConfig
